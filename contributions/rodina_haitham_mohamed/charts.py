@@ -1,4 +1,4 @@
-from pathlib import Math
+from pathlib import Path
 
 import matplotlib
 from sklearn.metrics import ConfusionMatrixDisplay, PrecisionRecallDisplay
