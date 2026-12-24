@@ -1,4 +1,4 @@
-"""Train the five models and export evaluation and demo artifacts."""
+"""Train the six models and export evaluation and demo artifacts."""
 
 import json
 
@@ -15,6 +15,7 @@ from contributions.sara_mahmoud_mohamed.baseline_models import (
     basic_models, with_scaling, without_scaling,
 )
 from contributions.sara_mohamed_atta.data_split import split_players
+from contributions.sara_mohamed_atta.extra_trees import extra_trees_model
 from contributions.sara_mohamed_atta.evaluation import (
     calculate_scores, choose_threshold, get_score,
 )
@@ -47,7 +48,8 @@ def main():
     rules = learn_rules(x_train)
     x_train, x_test = prepare(x_train, rules), prepare(x_test, rules)
 
-    searches = tune_models({**basic_models(), **advanced_models()}, x_train, y_train, accounts)
+    models = {**basic_models(), **advanced_models(), **extra_trees_model()}
+    searches = tune_models(models, x_train, y_train, accounts)
     winner = choose_winner(searches)
     best_model = searches[winner].best_estimator_
 
@@ -75,7 +77,7 @@ def main():
     print(json.dumps(results, indent=2))
 
     joblib.dump({"model": best_model, "rules": rules, "threshold": threshold},
-                MODELS / "cheater_model.joblib")
+                MODELS / "cheater_model.joblib", compress=3)
     predictions = pd.DataFrame({"is_cheater": y_test, "score": scores[winner]})
     predictions.to_csv(REPORTS / "test_predictions.csv")
 

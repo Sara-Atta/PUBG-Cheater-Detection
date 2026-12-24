@@ -75,7 +75,7 @@ function showResult() {
   marker.style.left = score * 100 + "%";
   verdict.textContent = flagged ? "Plays like a bot" : "Plays like a person";
   verdict.className = flagged ? "cheater" : "human";
-  detail.textContent = `Cheat score ${Math.round(score * 100)} of 100.`;
+  detail.textContent = `Cheat score ${(score * 100).toFixed(2)} of 100.`;
 }
 
 form.player.addEventListener("change", () => { fillForm(); checkPlayer(); });
