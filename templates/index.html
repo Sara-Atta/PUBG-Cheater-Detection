@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Cheater Detection</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Person or bot?</h1>
+      <p>A bot is a program that plays instead of a person. In the online game Aion this is cheating. Bots play differently from people, so our model can spot many of them.</p>
+    </header>
+
+    <div class="check">
+      <form id="form">
+        <label class="pick">Choose an example
+          <select name="player">
+            {% for name in names %}<option value="{{ loop.index0 }}">{{ name }}</option>{% endfor %}
+          </select>
+        </label>
+        <table>
+          <thead>
+            <tr><td></td><th>This player</th><th class="human">Typical person</th><th class="cheater">Typical bot</th></tr>
+          </thead>
+          <tbody>
+            {% for name, label, hint, biggest in [
+              ("total_actions", "Actions in the game", "Bots do far more", 10000000),
+              ("top_action_share", "Most repeated action, %", "Bots repeat the same thing", 100),
+              ("login_days", "Days played, of 88", "A banned bot stops playing", 88),
+              ("links_126", "Players they interact with", "Bots mostly ignore others", 10000)] %}
+            <tr>
+              <th><label for="{{ name }}">{{ label }}</label><small>{{ hint }}</small></th>
+              <td><input id="{{ name }}" name="{{ name }}" type="number" min="0" max="{{ biggest }}" step="any" required></td>
+              <td class="human">{{ "{:,.0f}".format(typical[name][0]) }}</td>
+              <td class="cheater">{{ "{:,.0f}".format(typical[name][1]) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <button>Check player</button>
+      </form>
+
+      <section class="result" aria-live="polite">
+        <h2 id="verdict"></h2>
+        <p id="detail"></p>
+      </section>
+    </div>
+
+    <section class="scale" aria-label="Cheat score scale">
+      <p class="side human">People in the test</p>
+      <div class="chart">
+        <svg id="chart" viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="ban"><span>Ban line</span></div>
+        <div id="marker"></div>
+      </div>
+      <p class="side cheater">Bots in the test</p>
+      <input id="line" type="range" min="0" max="1" step="0.01" aria-label="Ban line">
+      <div class="ends"><span>0, plays like a person</span><span>100, plays like a bot</span></div>
+    </section>
+
+    <p class="tradeoff">
+      With the ban line at <b id="line-value"></b>, the model catches
+      <b class="cheater" id="caught"></b> bots and wrongly flags
+      <b class="human" id="wrong"></b> people. Drag the line to see the trade.
+    </p>
+
+    <footer>
+      {{ results.winner.replace(" (bonus)", "") }} model, tested on {{ "{:,}".format(results.test_players) }} players it had never seen.
+      The editable examples are synthetic profiles. The chart summarizes predictions on the held-out test set. A person should review every flagged player before a ban.
+    </footer>
+  </main>
+  <script>const pageData = {{ page_data | tojson }};</script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

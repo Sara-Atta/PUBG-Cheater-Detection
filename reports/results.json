@@ -1,0 +1,43 @@
+{
+  "winner": "Gradient Boosting (bonus)",
+  "threshold": 0.8,
+  "train_players": 39791,
+  "test_players": 9948,
+  "test_cheaters": 1540,
+  "default": {
+    "accuracy": 0.9228990751909931,
+    "precision": 0.7609723160027009,
+    "recall": 0.7318181818181818,
+    "f1": 0.7461105594174114,
+    "roc_auc": 0.880803996194101,
+    "average_precision": 0.8077238537340858,
+    "confusion_matrix": [
+      [
+        8054,
+        354
+      ],
+      [
+        413,
+        1127
+      ]
+    ]
+  },
+  "tuned": {
+    "accuracy": 0.9389827100924809,
+    "precision": 0.9060052219321149,
+    "recall": 0.675974025974026,
+    "f1": 0.7742655262179249,
+    "roc_auc": 0.880803996194101,
+    "average_precision": 0.8077238537340858,
+    "confusion_matrix": [
+      [
+        8300,
+        108
+      ],
+      [
+        499,
+        1041
+      ]
+    ]
+  }
+}
