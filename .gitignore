@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Aion inputs and player-level outputs are stored locally.
+data/hcrl/
+data/players.csv
+data/login_log.csv.xz
+data/party_log.csv
+data/action_counts.csv.gz
+data/player_table.csv
+data/example_players.csv
+reports/test_predictions.csv

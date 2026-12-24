@@ -6,7 +6,7 @@ from sklearn.metrics import ConfusionMatrixDisplay, PrecisionRecallDisplay
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-REPORTS = Path("reports")
+REPORTS = Path(__file__).resolve().parents[2] / "reports"
 
 def draw_charts(table, y_test, scores, winner, threshold):
     colors = ["#27877D", "#C85D4E"]
