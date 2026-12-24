@@ -1,31 +1,24 @@
-# Dataset selection, split, and evaluation
+# Extra Trees, account split, and evaluation
 
-Sara Mohamed Atta · Parts 1, 4, and 9
+Sara Mohamed Atta · Parts 4, 8B, and 9
 
-## 1. Dataset selection
-
-The project uses the [Aion Game Bot Detection dataset](https://ocslab.hksecurity.net/Datasets/game-bot-detection) from Korea University’s HCRL. It contains 88 days of real gameplay, with bot labels based on the game operator’s list of banned bots. Aion provides labeled examples for the project’s binary classification task. The label is `0` for human players and `1` for bots.
-
-| Input in the team archive | Rows | Behavior recorded |
-| --- | ---: | --- |
-| `data/players.csv` | 49,739 | Player labels and social interactions |
-| `data/login_log.csv.xz` | 5,687,619 | Login activity |
-| `data/party_log.csv` | 84,475 | Group activities |
-| `data/action_counts.csv.gz` | 4,885,552 | Action frequencies |
-
-There are 7,702 labeled bots, about 15.5% of the players. The logs require joining by player and handling duplicates, missing identifiers, and missing records. The labels describe bot activity in Aion. A study of PUBG would require labeled PUBG gameplay data.
+The team uses the [Aion Game Bot Detection dataset](https://ocslab.hksecurity.net/Datasets/game-bot-detection). See the [dataset guide](../../data/README.md) for the source files and label counts.
 
 ## 4. Split the data
 
-[`data_split.py`](data_split.py) implements `split_players(table)`. It accepts the prepared `data/player_table.csv` from the team archive, indexed by player, with `account` and `is_cheater` columns. It uses a fixed seed and stratifies the split by class while keeping all players from an account together. The account identifier is used for grouping. The training split contains 39,791 players, and the test split contains 9,948, with zero overlapping accounts. Fit preprocessing on the training data after splitting.
+[`data_split.py`](data_split.py) stratifies by label while keeping each account in a single group. The final split had 39,791 training players and 9,948 test players, with zero shared accounts.
+
+## 8B. Extra Trees
+
+[`extra_trees.py`](extra_trees.py) defines the second bonus model. The classifier averages the class probabilities of 150 randomized trees. The parameter search tests two values for `max_features` and two values for `min_samples_leaf` across three grouped training folds. The selected values were 0.5 and 5, respectively. Its mean validation Average Precision was 0.812, the highest among the six models.
 
 ## 9. Scores and threshold
 
-[`evaluation.py`](evaluation.py) reports accuracy, precision, recall, F1, ROC-AUC, and average precision. It calculates out-of-fold probabilities using account groups on the training split and selects the lowest threshold reaching 90% precision. It then evaluates that threshold on the held-out accounts.
+[`evaluation.py`](evaluation.py) computes the scores and uses out-of-fold training predictions to select a decision threshold. The selected Extra Trees threshold was 0.68.
 
-| Decision threshold | Test precision | Test recall | Test F1 | Bots detected | Humans flagged |
+| Threshold | Test precision | Test recall | Test F1 | Bots detected | Humans flagged |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 0.50 | 76.1% | 73.2% | 0.746 | 1,127 | 354 |
-| 0.80 | 90.6% | 67.6% | 0.774 | 1,041 | 108 |
+| 0.50 | 82.2% | 71.5% | 0.765 | 1,101 | 239 |
+| 0.68 | 91.7% | 67.3% | 0.776 | 1,036 | 94 |
 
-The higher threshold reduced false flags by 246 and detected 86 fewer bots on the held-out split. The scores are from the team’s trained Gradient Boosting model.
+See the [results report](../../reports/RESULTS.md) for the comparison with the other models.

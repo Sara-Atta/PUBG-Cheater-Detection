@@ -34,7 +34,7 @@ def draw_charts(table, y_test, scores, winner, threshold):
     plt.title("Outliers before clipping (log scale)")
     save_chart("outliers.png")
 
-    # Chart 4: precision and recall of the five models
+    # Chart 4: precision and recall of the six models
     axis = plt.gca()
     for name, score in scores.items():
         PrecisionRecallDisplay.from_predictions(y_test, score, name=name, ax=axis)

@@ -1,10 +1,10 @@
 # Results
 
-**Gradient Boosting** is the best model. With a threshold of 0.80, on 9,948 test players from new accounts:
+**Extra Trees** is the best model. With a threshold of 0.68, on 9,948 test players from new accounts:
 
-- It found **1,041 of 1,540** cheaters (recall 67.6%).
-- **90.6%** of the flagged players were real cheaters (precision).
-- It flagged **108 of 8,408** humans by mistake (1.3%).
+- It found **1,036 of 1,540** cheaters (recall 67.3%).
+- **91.7%** of the flagged players were real cheaters (precision).
+- It flagged **94 of 8,408** humans by mistake (1.1%).
 
 ## Cleaning
 
@@ -29,22 +29,23 @@ CV score is the average precision on 3 folds of the training data. The other sco
 
 | Model | Best settings | CV score | Accuracy | Precision | Recall | F1 | ROC-AUC |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Gradient Boosting (bonus) | learning rate 0.1, 63 leaves | **0.810** | 0.923 | 0.761 | 0.732 | 0.746 | 0.881 |
+| Extra Trees (bonus) | 150 trees, max_features 0.5, minimum leaf 5 | **0.812** | 0.932 | 0.822 | 0.715 | 0.765 | 0.888 |
+| Gradient Boosting (bonus) | learning rate 0.1, 63 leaves | 0.810 | 0.923 | 0.761 | 0.732 | 0.746 | 0.881 |
 | Decision Tree | depth 10, 50 players per leaf | 0.769 | 0.880 | 0.588 | 0.747 | 0.658 | 0.860 |
 | Logistic Regression | C = 100 | 0.718 | 0.870 | 0.561 | 0.747 | 0.640 | 0.860 |
 | SVM | C = 10 | 0.713 | 0.874 | 0.572 | 0.736 | 0.644 | 0.860 |
 | Naive Bayes | var_smoothing = 1e-7 | 0.674 | 0.732 | 0.341 | 0.780 | 0.474 | 0.836 |
 
-**Why Gradient Boosting?** It has the highest CV score, and we chose it before looking at the test scores. It also has the best test F1 and ROC-AUC. The best model from the course is the Decision Tree.
+**Why Extra Trees?** It has the highest CV score, and we chose it before looking at the test scores. It also has the best test F1 and ROC-AUC. The best model from the course is the Decision Tree.
 
 ## Threshold
 
-We used out-of-fold training scores to find the lowest threshold that reached 90% precision before rounding. The unrounded value was approximately 0.80217. The rounded threshold of 0.80 had 89.8% precision on those training scores and 90.6% on the held-out test.
+We found a cutoff of 0.679318 using the out-of-fold training scores at the 90% precision target. The rounded cutoff of 0.68 gave 90.03% precision on those training scores and 91.68% on the held-out test.
 
 | Threshold | Precision | Recall | F1 | Cheaters found | Cheaters missed | Innocent players flagged |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0.50 | 0.761 | 0.732 | 0.746 | 1,127 | 413 | 354 |
-| **0.80** | **0.906** | 0.676 | 0.774 | 1,041 | 499 | **108** |
+| 0.50 | 0.822 | 0.715 | 0.765 | 1,101 | 439 | 239 |
+| **0.68** | **0.917** | 0.673 | 0.776 | 1,036 | 504 | **94** |
 
 ![Confusion matrix](confusion_matrix.png)
 
